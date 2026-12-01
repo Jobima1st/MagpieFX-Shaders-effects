@@ -662,13 +662,13 @@ float4 Pass2(float2 texcoord)
 	signal.x=clamp( signal.x,0.0,1.0);
 	if(ntsc_ring>0.05)
 	{
-	float2 dx=float2(float4(float2(GetInputSize()),GetInputPt()).z/min(res,1.0)/speedup,0.0);
-	float a=get_luma(INPUT.SampleLevel(sPt,tex_c*float2(speedup,1.0)-2.0*dx,0).rgb);
-	float b=get_luma(INPUT.SampleLevel(sPt,tex_c*float2(speedup,1.0)-    dx,0).rgb);
-	float c=get_luma(INPUT.SampleLevel(sPt,tex_c*float2(speedup,1.0)+2.0*dx,0).rgb);
-	float d=get_luma(INPUT.SampleLevel(sPt,tex_c*float2(speedup,1.0)+    dx,0).rgb);
-	float e=get_luma(INPUT.SampleLevel(sPt,tex_c*float2(speedup,1.0)       ,0).rgb);
-	signal.x=lerp(signal.x,clamp(signal.x,pow(min(min(min(a,b),min(c,d)),e),ntsc_gamma),pow(max(max(max(a,b),max(c,d)),e),ntsc_gamma)),ntsc_ring);
+	float2 dx=float2(one_x.x,0.0);
+	float a=1.0; float b=0.0;
+	for (float i = -12.0; i <= 12.0; i++)
+	{
+		float tmp = PAAL_T02.SampleLevel(sLin,tex_c + i*dx,0).x; a = min(a, tmp); b = max(b, tmp);
+	}
+	signal.x=lerp(signal.x,clamp(signal.x,a,b),ntsc_ring);
 	}
 	float x=get_luma(INPUT.SampleLevel(sPt,TexD*float2(speedup, 1.0),0).rgb);
 	x=pow(x,ntsc_gamma);
