@@ -418,7 +418,7 @@ float ntsc_rainbow;
 
 //!PARAMETER
 //!LABEL [NTSC Settings] NTSC # of Taps (Filter Width)
-//!DEFAULT 16.0
+//!DEFAULT 12.0
 //!MIN 6.0
 //!MAX 32.0
 //!STEP 1.0
@@ -2350,13 +2350,10 @@ float4 Pass5(float2 texcoord)
 	dd = 1.0 + (1.0-linres) * nd;
 	res /= dd;
 	
-	float3 lineb = 0.0.xxx;
-	lineb.x = float(abs(c0.x-c2.x) < 0.035 && (abs(c1.x-ca.x) < 0.035 || abs(c1.x-cb.x) < 0.035) && max(abs(ca.x-c0.x),abs(cb.x-c2.x)) > 0.035);
-	lineb.y = float(abs(c0.y-c2.y) < 0.035 && (abs(c1.y-ca.y) < 0.035 || abs(c1.y-cb.y) < 0.035) && min(abs(c0.y-c0.x),abs(c0.y-c0.z)) < 0.035);
-	lineb.z = float(abs(c0.z-c2.z) < 0.035 && (abs(c1.z-ca.z) < 0.035 || abs(c1.z-cb.z) < 0.035) && max(abs(ca.z-c0.z),abs(cb.z-c2.z)) > 0.035);
-	lineb.y = min(lineb.y, max(lineb.x,lineb.z)) * (1.0-linebar.y);
+	float lineb = 0.0;
+	lineb = float(abs(c0.y-c2.y) < 0.035 && (abs(c1.y-ca.y) < 0.035 || abs(c1.y-cb.y) < 0.035)) * (1.0-linebar.y);
 	
-	linres = 0.25*linebar.y + 0.5*linecb.y + 2.0*lineb.y;
+	linres = 0.25*linebar.y + 0.5*linecb.y + 2.0*lineb;
 	}
 
 	if(MERGE>0.5)
@@ -2448,17 +2445,13 @@ float4 Pass6(float2 texcoord)
 	{
 	float2 xx = float2(OrgSize.z, 0.0);
 	float2 yy = float2(0.0, OrgSize.w);
-	float3 cx = float3(get_luma(T02.SampleLevel(sLin,TexD - 3.0*xx - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD - 3.0*xx,0).rgb), get_luma(T02.SampleLevel(sLin,TexD - 3.0*xx + yy,0).rgb));
 	float3 ca = float3(get_luma(T02.SampleLevel(sLin,TexD - xx - xx - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD - xx - xx,0).rgb), get_luma(T02.SampleLevel(sLin,TexD - xx - xx + yy,0).rgb));
 	float3 c0 = float3(get_luma(T02.SampleLevel(sLin,TexD - xx - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD - xx,0).rgb), get_luma(T02.SampleLevel(sLin,TexD - xx + yy,0).rgb));
 	float3 c1 = float3(get_luma(T02.SampleLevel(sLin,TexD - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + yy,0).rgb));
 	float3 c2 = float3(get_luma(T02.SampleLevel(sLin,TexD + xx - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + xx,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + xx + yy,0).rgb));
 	float3 cb = float3(get_luma(T02.SampleLevel(sLin,TexD + xx + xx - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + xx + xx,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + xx + xx + yy,0).rgb));
-	float3 cy = float3(get_luma(T02.SampleLevel(sLin,TexD + 3.0*xx - yy,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + 3.0*xx,0).rgb), get_luma(T02.SampleLevel(sLin,TexD + 3.0*xx + yy,0).rgb));
 	float3 line0  = step(min(abs(c1-c0),abs(c2-c1)), 0.25*abs(c0-c2));
 	line0  = max(step(abs(c1-c0)+abs(c2-c1),  0.25*abs(c0-c2)),line0);
-	line0  = max(step(abs(cx-ca)+abs(c2-cb),  0.025.xxx), line0);
-	line0  = max(step(abs(cy-cb)+abs(c0-ca), 0.025.xxx), line0);
 	float3 line1  = max(step(min(abs(ca-c0),abs(c2-cb)), 0.025.xxx), line0);
 	float3 line2  = max(step(min(abs(ca-c2),abs(c0-cb)), 0.025.xxx), line1);
 	float3 line3  = max(step(max(abs(ca-c0),abs(c2-cb)), 0.15.xxx), line2);
@@ -2496,9 +2489,9 @@ float4 Pass6(float2 texcoord)
 		if (cmpv > 1.50 && lsame) sbi++;
 	}
 	for (float i = 0.0; i < 15.0; i = i + 2.0) {
-		float sum1 = frac(2.0*T03.SampleLevel(sPt,TexD - i*yy,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD - i*yy - xx,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD - i*yy + xx,0).a); sum1 = max(1.5-sum1,0.0); if (sum1 > 0.75) b1 = b1 + 2.0; else break; }
+		float sum1 = frac(2.0*T03.SampleLevel(sPt,TexD - i*yy,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD - i*yy - xx,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD - i*yy + xx,0).a); if (sum1 < 0.75) b1 = b1 + 2.0; else break; }
 	for (float i = 1.0; i < 15.0; i = i + 2.0) {
-		float sum2 = frac(2.0*T03.SampleLevel(sPt,TexD + i*yy,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD + i*yy - xx,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD + i*yy + xx,0).a); sum2 = max(1.5-sum2,0.0); if (sum2 > 0.75) b2 = b2 + 2.0; else break; }
+		float sum2 = frac(2.0*T03.SampleLevel(sPt,TexD + i*yy,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD + i*yy - xx,0).a) + frac(2.0*T03.SampleLevel(sPt,TexD + i*yy + xx,0).a); if (sum2 < 0.75) b2 = b2 + 2.0; else break; }
 	
 	if (((cbi > bri) && (b1+b2) < 14.0) || (b1+b2) < 3.0) linres = linecb.y;
 	
@@ -2567,7 +2560,6 @@ float4 Pass6(float2 texcoord)
 	signal+=T03.SampleLevel(sPt,tex_c,0).xyz*tmps;
 	signal =signal/wsum;
 	}
-	signal.x=clamp( signal.x,0.0,1.0);
 	if(ntsc_ring>0.05)
 	{
 	float2 dx=float2(one_x.x,0.0);
@@ -2578,6 +2570,7 @@ float4 Pass6(float2 texcoord)
 	}
 	signal.x=lerp(signal.x,clamp(signal.x,a,b),ntsc_ring);
 	}
+	signal.x=clamp(signal.x,0.0,1.0);
 	float x=get_luma(T02.SampleLevel(sLin, TexD*float2(speedup, 1.0),0).rgb);
 	x=pow(x,ntsc_gamma);
 	return float4(signal,x);
@@ -2646,9 +2639,9 @@ float4 Pass7(float2 texcoord)
 
         if ((lb1+lb2) < 14.0)
         {
-            float m1 = max(max(c0,c1),c2);
-            float m2 = min(min(c0,c1),c2);
-            float cont = m1+m2;
+            float m1 = max(max(max(ca,c0),max(c2,cb)),c1);
+            float m2 = min(min(min(ca,c0),min(c2,cb)),c1);
+            float cont = max(m1-m2, 1.20-ntsc_fonts);
 
             float b1  = T04.SampleLevel(sLin,tcoorb - yy,0).a;
             float d1  = T04.SampleLevel(sLin,tcoorb + yy,0).a;
@@ -2660,7 +2653,7 @@ float4 Pass7(float2 texcoord)
 
             float xdif1 = 0.0;
             float xdif2 = 0.0;
-            float th   = 0.215;
+            float th   = 0.235*cont;
 
             for (float i = -0.5; i < 10.5; i++)
             {
