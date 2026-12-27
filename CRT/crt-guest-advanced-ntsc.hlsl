@@ -3044,6 +3044,7 @@ float4 Pass19(float2 texcoord)
 	bool inter6=(intera<0.35&&interm==6.0);
 	bool interb=(((intera<0.35&&!inter6)||(no_scanlines>0.025))&&!hscans);
 	float4 AdvSize= LumSize;
+	float prescalex=LumSize.x/(2.0*OrgSize.x);
 	float SourceY=AdvSize.y;
 	float sy=1.0;
 	if( intres==1.0)sy=max(round(SourceY/224.0),1.0);
@@ -3075,14 +3076,14 @@ float4 Pass19(float2 texcoord)
 	float f=fp.y;
 	float2 pC4=floor(OGL2Pos)*ps+0.5*ps; pC4.y = pC4.y + float(inter6)*0.25*dy.y;
 	pC4.x=pos.x;
-	if( intres==0.5<1.5)pC4.y=floor(pC4.y*OrgSize.y)*OrgSize.w+0.5*OrgSize.w;
+	if( intres==0.5&&prescalex<1.5)pC4.y=floor(pC4.y*OrgSize.y)*OrgSize.w+0.5*OrgSize.w;
 	if( interb&&no_scanlines<0.025|| hscans) pC4.y=pos.y;else
 	if( interb) pC4.y=pC4.y+smoothstep(0.40-0.5*no_scanlines,0.60+0.5*no_scanlines,f)*AdvSize.w;
 	float3 color1=T09.SampleLevel(sLin,pC4,0).rgb;
 	float3 solor1=T09.SampleLevel(sLin,pC4,0).aaa;
 	if(!interb)color1=pow(color1,scangamma/gamma_in);
 	pC4+=dy;
-	if( intres==0.5<1.5)pC4.y=floor((pos.y+0.33*dy.y)*OrgSize.y)*OrgSize.w+0.5*OrgSize.w;
+	if( intres==0.5&&prescalex<1.5)pC4.y=floor((pos.y+0.33*dy.y)*OrgSize.y)*OrgSize.w+0.5*OrgSize.w;
 	float3 color2=T09.SampleLevel(sLin,pC4,0).rgb;
 	float3 solor2=T09.SampleLevel(sLin,pC4,0).aaa;
 	if(!interb)color2=pow(color2,scangamma/gamma_in);
