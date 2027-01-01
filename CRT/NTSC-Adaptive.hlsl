@@ -616,7 +616,7 @@ float4 Pass2(float2 texcoord)
 	float3 xd = dx; dx.x*=mit;
 	int loopstart = int(32.0 - loob);
 	int j = loopstart;
-	for(i=loopstart;i<32;i++)
+	for(i=clamp(loopstart,0,31);i<32;i++)
 	{
 	offset = float(i-loopstart); xd.xy = (offset - loob)*dx.xy;
 	j = i - loopstart;
@@ -639,7 +639,7 @@ float4 Pass2(float2 texcoord)
 	if(ntsc_phase>3.5){loob=max(loob,8.0); mit=1.0+0.04*pow(swoothstep(16.0,8.0,loob),0.5);}
 	float3 xd=dx; dx.x*=mit;
 	int loopstart=int(32.0-loob);
-	for(i=loopstart;i<32;i++)
+	for(i=clamp(loopstart,0,31);i<32;i++)
 	{
 	offset=float(i-loopstart); xd.xy=(offset-loob)*dx.xy;
 	sums=float3(PAAL_T02.SampleLevel(sLin,tex_c+(xd).xz,0).x+PAAL_T02.SampleLevel(sLin,tex_c-(xd).xz,0).x,PAAL_T02.SampleLevel(sLin,tex_c+(xd).yz,0).yz+PAAL_T02.SampleLevel(sLin,tex_c-(xd).yz,0).yz);

@@ -2351,7 +2351,7 @@ if (!interb)
 {	
 	
 
-	float ssub = ssharp*abs(scolor1.x-scolor2.x);
+	float ssub = ssharp*max(abs(scolor1.x-scolor2.x), abs(dot(color1,luma)-dot(color2,luma)));
 
 	float shape1 = lerp(scanline1, scanline2 + ssub * scolor1.x * 35.0, f);
 	float shape2 = lerp(scanline1, scanline2 + ssub * scolor2.x * 35.0, 1.0-f);

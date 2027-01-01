@@ -7,7 +7,7 @@
 
 	CRT - Guest - NTSC
 
-	Copyright (C) 2018-2026 guest(r)
+	Copyright (C) 2018-2027 guest(r)
 
 	Sega MS Blue Lift and Sega MD Pallete Fix fixes inspired by Azurfel
 
@@ -2524,7 +2524,7 @@ float4 Pass6(float2 texcoord)
 	float3 xd = dx; dx.x*=mit;
 	int loopstart = int(32.0 - loob);
 	int j = loopstart;
-	for(i=loopstart;i<32;i++)
+	for(i=clamp(loopstart,0,31);i<32;i++)
 	{
 	offset = float(i-loopstart); xd.xy = (offset - loob)*dx.xy;
 	j = i - loopstart;
@@ -2547,7 +2547,7 @@ float4 Pass6(float2 texcoord)
 	if(ntsc_phase>3.5){loob=max(loob,8.0); mit=1.0+0.04*pow(swoothstep(16.0,8.0,loob),0.5);}
 	float3 xd=dx; dx.x*=mit;
 	int loopstart=int(32.0-loob);
-	for(i=loopstart;i<32;i++)
+	for(i=clamp(loopstart,0,31);i<32;i++)
 	{
 	offset=float(i-loopstart); xd.xy=(offset-loob)*dx.xy;
 	sums=fetch_offset(xd);
@@ -3214,7 +3214,8 @@ float4 Pass23(float2 texcoord)
 	if( hscans){color2=color1;solor2=solor1;}
 	if(!interb|| hscans)
 	{
-	float ssub = ssharp*abs(solor1.x-solor2.x);
+	float3 luma = float3(0.2126, 0.7152, 0.0722);
+	float ssub = ssharp*max(abs(solor1.x-solor2.x), abs(dot(color1,luma)-dot(color2,luma)));
 	float shape1=lerp(scanline1,scanline2 + ssub * solor1.x * 35.0,    f);
 	float shape2=lerp(scanline1,scanline2 + ssub * solor2.x * 35.0,1.0-f);
 	float wt1=st0(    f);
